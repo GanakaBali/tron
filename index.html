@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TronEarn - TRON Staking Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        neon: {
+                            cyan: '#00f7ff',
+                            purple: '#a15cff'
+                        },
+                        dark: {
+                            bg: '#0a0a14',
+                            card: '#121220',
+                            panel: 'rgba(18, 18, 32, 0.7)'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0a14 0%, #1a1a2e 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .glass-panel {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .neon-border {
+            box-shadow: 0 0 15px rgba(0, 247, 255, 0.3), 0 0 30px rgba(161, 92, 255, 0.2);
+        }
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 0.7; }
+            50% { opacity: 1; }
+            100% { opacity: 0.7; }
+        }
+        .slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .gradient-text {
+            background: linear-gradient(90deg, #00f7ff, #a15cff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .staking-card:hover {
+            transform: translateY(-5px);
+            transition: all 0.3s ease;
+        }
+        .progress-bar {
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00f7ff, #a15cff);
+            border-radius: 3px;
+            animation: progress 3s linear infinite;
+        }
+        @keyframes progress {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+    </style>
+</head>
+<body class="text-white">
+    <!-- Header Navigation -->
+    <header class="fixed top-0 w-full z-50 bg-black bg-opacity-20 backdrop-blur-md border-b border-gray-800">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <div class="w-10 h-10 rounded-lg bg-gradient-to-r from-cyan-400 to-purple-500 flex items-center justify-center">
+                    <i class="fas fa-coins text-white text-xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold gradient-text">TronEarn</h1>
+            </div>
+            
+            <nav class="hidden md:flex space-x-8">
+                <button onclick="scrollToSection('hero')" class="hover:text-cyan-400 transition-colors">Home</button>
+                <button onclick="scrollToSection('features')" class="hover:text-cyan-400 transition-colors">Features</button>
+                <button onclick="scrollToSection('staking')" class="hover:text-cyan-400 transition-colors">Dashboard</button>
+                <button onclick="scrollToSection('wallet')" class="hover:text-cyan-400 transition-colors">Wallet</button>
+            </nav>
+            
+            <div id="wallet-status" class="flex items-center space-x-3">
+                <div id="connect-btn" class="bg-gradient-to-r from-cyan-500 to-purple-600 px-4 py-2 rounded-lg font-medium hover:from-cyan-600 hover:to-purple-700 transition-all cursor-pointer">
+                    <span id="connect-text">Connect Wallet</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="hero" class="pt-32 pb-20 px-4">
+        <div class="container mx-auto max-w-6xl">
+            <div class="text-center mb-16">
+                <h1 class="text-5xl md:text-7xl font-bold mb-6 leading-tight">
+                    Stake Your <span class="gradient-text">Crypto</span><br>
+                    on TRON Network
+                </h1>
+                <p class="text-xl text-gray-300 max-w-2xl mx-auto mb-10">
+                    Earn passive income with our secure and decentralized staking platform. 
+                    Maximize your returns with flexible lock periods and transparent rewards.
+                </p>
+                
+                <div class="flex flex-col sm:flex-row justify-center gap-4 mb-16">
+                    <button id="start-staking" class="bg-gradient-to-r from-cyan-500 to-purple-600 px-8 py-4 rounded-xl font-bold text-lg hover:from-cyan-600 hover:to-purple-700 transition-all shadow-lg shadow-cyan-500/20">
+                        Start Staking
+                    </button>
+                    <button id="learn-more" class="bg-transparent border-2 border-cyan-500 px-8 py-4 rounded-xl font-bold text-lg hover:bg-cyan-500/10 transition-all">
+                        Learn More
+                    </button>
+                </div>
+            </div>
+
+            <!-- APY Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-20">
+                <div class="glass-panel p-6 rounded-2xl border border-gray-700 hover:border-cyan-400 transition-all">
+                    <div class="text-3xl font-bold mb-2">12.5%</div>
+                    <div class="text-gray-400 mb-4">7-Day Lock</div>
+                    <div class="text-sm text-cyan-400">APY</div>
+                </div>
+                <div class="glass-panel p-6 rounded-2xl border border-gray-700 hover:border-purple-400 transition-all">
+                    <div class="text-3xl font-bold mb-2">18.2%</div>
+                    <div class="text-gray-400 mb-4">30-Day Lock</div>
+                    <div class="text-sm text-purple-400">APY</div>
+                </div>
+                <div class="glass-panel p-6 rounded-2xl border border-gray-700 hover:border-pink-400 transition-all">
+                    <div class="text-3xl font-bold mb-2">24.8%</div>
+                    <div class="text-gray-400 mb-4">90-Day Lock</div>
+                    <div class="text-sm text-pink-400">APY</div>
+                </div>
+            </div>
+
+            <!-- Stats Section -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+                <div>
+                    <div class="text-3xl font-bold text-cyan-400 mb-2">24.5M</div>
+                    <div class="text-gray-400">Total Staked</div>
+                </div>
+                <div>
+                    <div class="text-3xl font-bold text-purple-400 mb-2">1.2K</div>
+                    <div class="text-gray-400">Active Users</div>
+                </div>
+                <div>
+                    <div class="text-3xl font-bold text-pink-400 mb-2">3.2M</div>
+                    <div class="text-gray-400">Transactions</div>
+                </div>
+                <div>
+                    <div class="text-3xl font-bold text-green-400 mb-2">99.9%</div>
+                    <div class="text-gray-400">Uptime</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-20 px-4 bg-gradient-to-b from-transparent to-dark-bg">
+        <div class="container mx-auto max-w-6xl">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4">Why Choose TronEarn?</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Our platform offers the best staking experience on the TRON network with cutting-edge security and performance.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="glass-panel p-8 rounded-2xl border border-gray-700 hover:border-cyan-400 transition-all">
+                    <div class="w-16 h-16 rounded-full bg-cyan-500/10 flex items-center justify-center mb-6">
+                        <i class="fas fa-shield-alt text-cyan-400 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Secure & Audited</h3>
+                    <p class="text-gray-400">All smart contracts undergo regular audits for maximum security and protection of your assets.</p>
+                </div>
+                
+                <div class="glass-panel p-8 rounded-2xl border border-gray-700 hover:border-purple-400 transition-all">
+                    <div class="w-16 h-16 rounded-full bg-purple-500/10 flex items-center justify-center mb-6">
+                        <i class="fas fa-bolt text-purple-400 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Fast Transactions</h3>
+                    <p class="text-gray-400">Leverage the speed and efficiency of TRON network for instant staking and rewards distribution.</p>
+                </div>
+                
+                <div class="glass-panel p-8 rounded-2xl border border-gray-700 hover:border-pink-400 transition-all">
+                    <div class="w-16 h-16 rounded-full bg-pink-500/10 flex items-center justify-center mb-6">
+                        <i class="fas fa-sync-alt text-pink-400 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Flexible Lock Periods</h3>
+                    <p class="text-gray-400">Choose from 7, 30, or 90-day lock periods to maximize your earnings potential.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Staking Dashboard Section -->
+    <section id="staking" class="py-20 px-4">
+        <div class="container mx-auto max-w-6xl">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4">Your Staking Dashboard</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Manage your staking positions and track your rewards in real-time.</p>
+            </div>
+
+            <div class="glass-panel p-8 rounded-2xl border border-gray-700 mb-12">
+                <div class="flex flex-col lg:flex-row gap-8">
+                    <div class="lg:w-1/2">
+                        <h3 class="text-2xl font-bold mb-6">Stake Your Assets</h3>
+                        
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block text-gray-300 mb-2">Amount to Stake (TRX)</label>
+                                <input type="number" placeholder="Enter amount" class="w-full bg-dark-card border border-gray-700 rounded-lg px-4 py-3 focus:outline-none focus:border-cyan-400 transition-all">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-300 mb-2">Lock Period</label>
+                                <div class="grid grid-cols-3 gap-3">
+                                    <button class="glass-panel border border-gray-700 rounded-lg py-3 hover:border-cyan-400 transition-all">7 Days</button>
+                                    <button class="glass-panel border border-gray-700 rounded-lg py-3 hover:border-purple-400 transition-all">30 Days</button>
+                                    <button class="glass-panel border border-gray-700 rounded-lg py-3 hover:border-pink-400 transition-all">90 Days</button>
+                                </div>
+                            </div>
+                            
+                            <div class="glass-panel p-4 rounded-lg">
+                                <div class="flex justify-between mb-2">
+                                    <span class="text-gray-400">Estimated Rewards</span>
+                                    <span class="font-bold">2.45 TRX</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">APY</span>
+                                    <span class="font-bold text-cyan-400">18.2%</span>
+                                </div>
+                            </div>
+                            
+                            <button class="w-full bg-gradient-to-r from-cyan-500 to-purple-600 py-4 rounded-lg font-bold hover:from-cyan-600 hover:to-purple-700 transition-all">
+                                Confirm Stake
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="lg:w-1/2">
+                        <h3 class="text-2xl font-bold mb-6">Active Positions</h3>
+                        
+                        <div class="space-y-4">
+                            <div class="glass-panel p-4 rounded-xl border border-gray-700">
+                                <div class="flex justify-between items-start mb-3">
+                                    <div>
+                                        <div class="font-bold">30 Days Staking</div>
+                                        <div class="text-sm text-gray-400">0x4d3...789c</div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="font-bold">12.45 TRX</div>
+                                        <div class="text-sm text-cyan-400">+0.83 TRX Reward</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <div class="flex justify-between text-sm mb-1">
+                                        <span>Lock Time Remaining</span>
+                                        <span>23 days, 12 hours</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill w-3/4"></div>
+                                    </div>
+                                </div>
+                                
+                                <button class="w-full bg-dark-card border border-gray-700 py-2 rounded-lg hover:bg-gray-700 transition-all disabled:opacity-50" disabled>
+                                    Claim Rewards
+                                </button>
+                            </div>
+                            
+                            <div class="glass-panel p-4 rounded-xl border border-gray-700">
+                                <div class="flex justify-between items-start mb-3">
+                                    <div>
+                                        <div class="font-bold">90 Days Staking</div>
+                                        <div class="text-sm text-gray-400">0x8c2...456b</div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="font-bold">8.75 TRX</div>
+                                        <div class="text-sm text-purple-400">+0.67 TRX Reward</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <div class="flex justify-between text-sm mb-1">
+                                        <span>Lock Time Remaining</span>
+                                        <span>67 days, 5 hours</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill w-1/3"></div>
+                                    </div>
+                                </div>
+                                
+                                <button class="w-full bg-dark-card border border-gray-700 py-2 rounded-lg hover:bg-gray-700 transition-all disabled:opacity-50" disabled>
+                                    Claim Rewards
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Wallet Connection Section -->
+    <section id="wallet" class="py-20 px-4 bg-gradient-to-b from-dark-bg to-transparent">
+        <div class="container mx-auto max-w-4xl">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4">Connect Your Wallet</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Connect your TronLink wallet to start staking and earning rewards.</p>
+            </div>
+
+            <div class="glass-panel p-8 rounded-2xl border border-gray-700 max-w-2xl mx-auto">
+                <div class="text-center mb-8">
+                    <div class="w-24 h-24 rounded-full bg-gradient-to-r from-cyan-500 to-purple-600 flex items-center justify-center mx-auto mb-6">
+                        <i class="fab fa-tron text-white text-4xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-2">TronLink Wallet</h3>
+                    <p class="text-gray-400 mb-6">Please install TronLink browser extension to connect your wallet</p>
+                    
+                    <div id="wallet-info" class="hidden">
+                        <div class="mb-4">
+                            <div class="text-gray-400 mb-1">Connected Address</div>
+                            <div class="font-mono text-cyan-400">0x4d3...789c</div>
+                        </div>
+                        <div class="mb-6">
+                            <div class="text-gray-400 mb-1">TRX Balance</div>
+                            <div class="text-xl font-bold">12.45 TRX</div>
+                        </div>
+                        <button class="bg-red-500/10 border border-red-500 text-red-400 px-6 py-3 rounded-lg hover:bg-red-500/20 transition-all">
+                            Disconnect Wallet
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="install-tronlink" class="text-center">
+                    <div class="inline-flex items-center justify-center bg-gradient-to-r from-cyan-500 to-purple-600 p-1 rounded-lg mb-6">
+                        <div class="bg-dark-card rounded-lg px-4 py-2 flex items-center">
+                            <i class="fab fa-chrome text-cyan-400 mr-2"></i>
+                            <span>Install TronLink Extension</span>
+                        </div>
+                    </div>
+                    <button id="connect-wallet" class="bg-gradient-to-r from-cyan-500 to-purple-600 px-8 py-4 rounded-xl font-bold hover:from-cyan-600 hover:to-purple-700 transition-all">
+                        Connect TronLink Wallet
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 px-4 border-t border-gray-800">
+        <div class="container mx-auto max-w-6xl">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <div class="w-10 h-10 rounded-lg bg-gradient-to-r from-cyan-400 to-purple-500 flex items-center justify-center">
+                            <i class="fas fa-coins text-white text-xl"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold gradient-text">TronEarn</h2>
+                    </div>
+                    <p class="text-gray-400 mb-4">The most secure and efficient staking platform on the TRON network.</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-cyan-400"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-cyan-400"><i class="fab fa-telegram"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-cyan-400"><i class="fab fa-discord"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-cyan-400"><i class="fab fa-github"></i></a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-bold mb-4">Product</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-cyan-400">Features</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-cyan-400">Staking Calculator</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-cyan-400">Security</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-cyan-400">API Documentation</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-bold mb-4">Company</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-cyan-400">About Us</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-cyan-400">Careers</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-cyan-400">Blog</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-cyan-400">Support</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-bold mb-4">Legal</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-cyan-400">Privacy Policy</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-cyan-400">Terms of Service</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-cyan-400">Risk Disclosure</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-cyan-400">Compliance</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 mt-12 pt-8 text-center text-gray-500">
+                <p>&copy; 2023 TronEarn. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Scroll to section function
+        function scrollToSection(sectionId) {
+            const element = document.getElementById(sectionId);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Wallet connection simulation
+        document.getElementById('connect-wallet').addEventListener('click', function() {
+            const walletInfo = document.getElementById('wallet-info');
+            const installSection = document.getElementById('install-tronlink');
+            const buttonText = document.getElementById('connect-text');
+            
+            // Simulate successful connection
+            setTimeout(() => {
+                installSection.classList.add('hidden');
+                walletInfo.classList.remove('hidden');
+                buttonText.textContent = 'Connected';
+                this.disabled = true;
+            }, 1000);
+        });
+
+        // Start staking button
+        document.getElementById('start-staking').addEventListener('click', function() {
+            scrollToSection('staking');
+        });
+
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Initialize with some animations
+        document.addEventListener('DOMContentLoaded', function() {
+            const heroSection = document.getElementById('hero');
+            if (heroSection) {
+                heroSection.style.opacity = '0';
+                heroSection.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    heroSection.style.transition = 'all 0.8s ease-out';
+                    heroSection.style.opacity = '1';
+                    heroSection.style.transform = 'translateY(0)';
+                }, 300);
+            }
+        });
+    </script>
+</body>
+</html>
